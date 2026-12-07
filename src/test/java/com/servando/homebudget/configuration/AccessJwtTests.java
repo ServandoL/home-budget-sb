@@ -218,6 +218,11 @@ class AccessJwtTests {
         expectAllowed(mvc.perform(get("/actuator/health")));
     }
 
+    @Test
+    void memoryMetricsNeedNoToken() throws Exception {
+        expectAllowed(mvc.perform(get("/actuator/metrics/jvm.memory.used")));
+    }
+
     private void expectRejected(String token) throws Exception {
         mvc.perform(read().header(HEADER, token)).andExpect(status().isUnauthorized());
     }

@@ -45,11 +45,11 @@ public class SecurityConfig {
 
     static final String ACCESS_JWT_HEADER = "Cf-Access-Jwt-Assertion";
 
-    /** The compose healthcheck calls /actuator/health on the API port without a token. */
+    /** The compose healthcheck (/actuator/health) and memory checks (/actuator/metrics) come without a token; nginx keeps /actuator off the internet. */
     @Bean
     @Order(1)
     SecurityFilterChain healthChain(HttpSecurity http) throws Exception {
-        return http.securityMatcher(EndpointRequest.to("health"))
+        return http.securityMatcher(EndpointRequest.to("health", "metrics"))
                 .authorizeHttpRequests(a -> a.anyRequest().permitAll())
                 .build();
     }
