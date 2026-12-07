@@ -24,6 +24,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
@@ -56,6 +57,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "app.mongo.create-indexes=false",
         "budget.encryption-key=ZXnlYD1EWjdZQXlQFHCfLkBP6dBJmAlXrGNLTzdRTGg="})
 @AutoConfigureMockMvc
+// Tests turn metrics export off; on here so /actuator/prometheus exists, as in production
+@AutoConfigureMetrics
 class AccessJwtTests {
 
     private static final String HEADER = "Cf-Access-Jwt-Assertion";
@@ -221,6 +224,11 @@ class AccessJwtTests {
     @Test
     void memoryMetricsNeedNoToken() throws Exception {
         expectAllowed(mvc.perform(get("/actuator/metrics/jvm.memory.used")));
+    }
+
+    @Test
+    void prometheusNeedsNoToken() throws Exception {
+        expectAllowed(mvc.perform(get("/actuator/prometheus")));
     }
 
     private void expectRejected(String token) throws Exception {
