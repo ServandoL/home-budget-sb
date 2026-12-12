@@ -10,12 +10,9 @@ WORKDIR /app
 # Copy the application jar (produced by `./gradlew bootJar` or the build pipeline)
 COPY ${JAR_FILE} ./app.jar
 
-# Provide sane defaults that mirror src/main/resources/application.properties so
-# the container can run without extra env vars. These can be overridden at runtime
-# with `docker run -e MONGO_URI=...` etc.
-ENV MONGO_APP_URL="mongodb://localhost:27017/test" \
-	MONGO_DATABASE="test" \
-	CORS_ORIGINS="http://localhost:4200,http://localhost:5173" \
+# No Mongo defaults: without MONGO_APP_URL and MONGO_DATABASE (from the server's env
+# file) the API fails at startup instead of connecting somewhere unexpected.
+ENV CORS_ORIGINS="http://localhost:4200,http://localhost:5173" \
 	SERVER_PORT=9003 \
 	JAVA_OPTS=""
 
