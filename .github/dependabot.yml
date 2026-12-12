@@ -1,0 +1,28 @@
+# Dependabot: security fixes as soon as an advisory is published, other updates
+# weekly, grouped into one pull request per kind. Majors come one per pull request,
+# since they can need code changes (ng update, Spring Boot migrations).
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:00"
+      timezone: America/Chicago
+    # Propose a release only once it's a week old: most malicious package versions
+    # are found and pulled within days. Security updates don't wait.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+        patterns: ["*"]
+    ignore:
+      # Built from ~/IdeaProjects/home-household-spring into mavenLocal, not published.
+      - dependency-name: "com.home:home-household-spring"
