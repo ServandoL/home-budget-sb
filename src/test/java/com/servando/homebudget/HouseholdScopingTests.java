@@ -336,11 +336,11 @@ class HouseholdScopingTests {
                 .andExpect(status().isOk());
         mvc.perform(delete("/api/v1/bills/" + rent).with(as(SAM, samHome))).andExpect(status().isOk());
 
-        assertThat(samsStream.getResponse().getContentAsString())
+        assertThat(sse(samsStream))
                 .contains("data:{\"resource\":\"bills\",\"action\":\"created\",\"id\":\"" + rent + "\"}")
                 .contains("data:{\"resource\":\"bills\",\"action\":\"updated\",\"id\":\"" + rent + "\"}")
                 .contains("data:{\"resource\":\"bills\",\"action\":\"deleted\",\"id\":\"" + rent + "\"}");
-        assertThat(kimsStream.getResponse().getContentAsString()).doesNotContain("event:change");
+        assertThat(sse(kimsStream)).doesNotContain("event:change");
     }
 
     private ResultActions createBill(String email, String household, String name, double amount) throws Exception {
@@ -372,5 +372,13 @@ class HouseholdScopingTests {
                 .append("members", List.of(new Document("email", email).append("role", "ADMIN")))
                 .append("deletedAt", null));
         return id.toHexString();
+    }
+
+    /**
+     * The event stream as the SSE spec reads it: one space after a field's colon is dropped, so
+     * {@code data: {...}} (Spring Framework 7.1+) and {@code data:{...}} (7.0) compare the same.
+     */
+    private static String sse(MvcResult stream) throws Exception {
+        return stream.getResponse().getContentAsString().replaceAll("(?m)^(\\w+): ", "$1:");
     }
 }

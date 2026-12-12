@@ -168,9 +168,9 @@ class BudgetSettingsTests {
 
         save(SAM, samHome, "{\"payPeriodBuffer\":150}");
 
-        assertThat(alexStream.getResponse().getContentAsString())
+        assertThat(sse(alexStream))
                 .contains("data:{\"resource\":\"settings\",\"action\":\"updated\",\"id\":\"" + samHome + "\"}");
-        assertThat(kimStream.getResponse().getContentAsString()).doesNotContain("event:change");
+        assertThat(sse(kimStream)).doesNotContain("event:change");
     }
 
     @Test
@@ -215,5 +215,13 @@ class BudgetSettingsTests {
                         .map(email -> new Document("email", email).append("role", "MEMBER")).toList())
                 .append("deletedAt", null));
         return id.toHexString();
+    }
+
+    /**
+     * The event stream as the SSE spec reads it: one space after a field's colon is dropped, so
+     * {@code data: {...}} (Spring Framework 7.1+) and {@code data:{...}} (7.0) compare the same.
+     */
+    private static String sse(MvcResult stream) throws Exception {
+        return stream.getResponse().getContentAsString().replaceAll("(?m)^(\\w+): ", "$1:");
     }
 }
