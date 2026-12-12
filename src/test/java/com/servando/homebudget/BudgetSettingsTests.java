@@ -21,9 +21,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.mongodb.MongoDBContainer;
 
 import java.util.List;
 
@@ -43,15 +40,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "access.team-domain=test.cloudflareaccess.com", "access.aud=test-aud",
         "budget.encryption-key=" + HouseholdScopingTests.KEY})
 @AutoConfigureMockMvc
-@Testcontainers
 class BudgetSettingsTests {
-
-    @Container
-    static final MongoDBContainer MONGO = new MongoDBContainer("mongo:8.0");
 
     @DynamicPropertySource
     static void mongo(DynamicPropertyRegistry registry) {
-        registry.add("MONGO_APP_URL", MONGO::getConnectionString);
+        String mongo = Sandbox.freshMongo();
+        registry.add("MONGO_APP_URL", () -> mongo);
     }
 
     static final String SAM = "sam@example.com";
